@@ -2,168 +2,374 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f5bea">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Garantias">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Garantias</title>
 <style>
-  :root { --bg:#f5f6f8; --card:#fff; --tx:#1d2330; --mut:#6b7385; --ok:#1f9d55; --warn:#d9890b; --bad:#d64545; --pri:#2f5bea; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:system-ui,sans-serif; background:var(--bg); color:var(--tx); }
-  header { padding:16px 20px; background:var(--card); border-bottom:1px solid #e3e6ec; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
-  h1 { font-size:20px; margin:0; }
-  main { max-width:900px; margin:0 auto; padding:16px; }
-  button { font:inherit; padding:9px 14px; border:0; border-radius:8px; background:var(--pri); color:#fff; cursor:pointer; }
-  button.sec { background:#e8ebf2; color:var(--tx); }
-  button.del { background:#fbe9e9; color:var(--bad); }
-  form { background:var(--card); padding:16px; border-radius:12px; display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; margin-bottom:16px; }
-  form.hidden { display:none; }
-  label { font-size:12px; color:var(--mut); display:flex; flex-direction:column; gap:4px; }
-  input { font:inherit; padding:8px; border:1px solid #d5d9e2; border-radius:8px; }
-  .acts { grid-column:1/-1; display:flex; gap:8px; }
-  .resumo { display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap; }
-  .pill { background:var(--card); padding:10px 14px; border-radius:10px; font-size:14px; }
-  .pill b { font-size:20px; display:block; }
-  .item { background:var(--card); border-radius:12px; padding:14px 16px; margin-bottom:10px; display:flex; justify-content:space-between; gap:12px; align-items:center; border-left:6px solid var(--ok); }
-  .item.warn { border-color:var(--warn); } .item.bad { border-color:var(--bad); opacity:.8; }
-  .nome { font-weight:600; font-size:16px; }
-  .meta { color:var(--mut); font-size:13px; margin-top:2px; }
-  .dias { text-align:right; min-width:90px; }
-  .dias b { font-size:26px; display:block; color:var(--ok); }
-  .warn .dias b { color:var(--warn); } .bad .dias b { color:var(--bad); }
-  .dias span { font-size:12px; color:var(--mut); }
-  .btns { display:flex; gap:6px; margin-top:8px; justify-content:flex-end; }
-  .btns button { padding:4px 9px; font-size:12px; }
-  #msg { color:var(--bad); font-size:14px; margin-bottom:10px; }
-  .vazio { text-align:center; color:var(--mut); padding:30px; }
+  :root {
+    --bg:#f2f4f8; --card:#fff; --tx:#151a26; --mut:#6b7385; --line:#e6e9f0;
+    --pri:#2f5bea; --pri2:#5b7cff; --ok:#16a36b; --warn:#e08a00; --bad:#dc4646;
+    --r:18px; --sh:0 2px 10px rgba(20,30,60,.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0f121a; --card:#1a1f2b; --tx:#eef1f7; --mut:#8d95a8; --line:#2a3142; --sh:none; }
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; background:var(--bg); color:var(--tx); font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif; }
+  body { padding-bottom:110px; }
+  .hidden { display:none !important; }
+  button { font:inherit; border:0; cursor:pointer; }
+  input,select,textarea { font:inherit; color:var(--tx); }
+
+  /* Header */
+  .top { position:sticky; top:0; z-index:5; background:linear-gradient(135deg,var(--pri),var(--pri2)); color:#fff;
+         padding:calc(env(safe-area-inset-top) + 18px) 20px 22px; border-radius:0 0 26px 26px; }
+  .top-row { display:flex; justify-content:space-between; align-items:center; }
+  .top h1 { margin:0; font-size:24px; font-weight:700; }
+  .top small { opacity:.85; font-size:13px; }
+  .icon-btn { background:rgba(255,255,255,.18); color:#fff; width:40px; height:40px; border-radius:12px; display:grid; place-items:center; }
+  .search { margin-top:16px; display:flex; align-items:center; gap:8px; background:rgba(255,255,255,.18); border-radius:14px; padding:0 14px; }
+  .search input { flex:1; background:none; border:0; outline:0; color:#fff; padding:12px 0; }
+  .search input::placeholder { color:rgba(255,255,255,.75); }
+
+  main { max-width:720px; margin:0 auto; padding:18px 16px; }
+
+  /* Resumo */
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px; }
+  .stat { background:var(--card); border-radius:16px; padding:12px; box-shadow:var(--sh); text-align:center; border:2px solid transparent; }
+  .stat.on { border-color:var(--pri); }
+  .stat b { display:block; font-size:22px; }
+  .stat span { font-size:12px; color:var(--mut); }
+  .stat.ok b { color:var(--ok); } .stat.warn b { color:var(--warn); } .stat.bad b { color:var(--bad); }
+
+  /* Cards */
+  .card { background:var(--card); border-radius:var(--r); padding:16px; margin-bottom:12px; box-shadow:var(--sh); display:flex; gap:14px; align-items:center; }
+  .av { width:46px; height:46px; border-radius:14px; display:grid; place-items:center; font-weight:700; font-size:18px; flex:none; color:#fff; background:var(--ok); }
+  .warn .av { background:var(--warn); } .bad .av { background:var(--bad); }
+  .info { flex:1; min-width:0; }
+  .nome { font-weight:600; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sub { color:var(--mut); font-size:13px; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .bar { height:6px; background:var(--line); border-radius:6px; margin-top:10px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--ok); border-radius:6px; }
+  .warn .bar i { background:var(--warn); } .bad .bar i { background:var(--bad); }
+  .dias { text-align:right; flex:none; }
+  .dias b { font-size:22px; display:block; color:var(--ok); line-height:1.1; }
+  .warn .dias b { color:var(--warn); } .bad .dias b { color:var(--bad); font-size:16px; }
+  .dias span { font-size:11px; color:var(--mut); }
+
+  .vazio { text-align:center; color:var(--mut); padding:50px 20px; }
+  .vazio div { font-size:46px; margin-bottom:8px; }
+
+  /* FAB */
+  .fab { position:fixed; right:20px; bottom:calc(env(safe-area-inset-bottom) + 24px); width:62px; height:62px; border-radius:20px;
+         background:var(--pri); color:#fff; font-size:32px; box-shadow:0 8px 24px rgba(47,91,234,.45); z-index:6; }
+
+  /* Sheet (tela cheia) */
+  .sheet { position:fixed; inset:0; background:var(--bg); z-index:10; overflow:auto; animation:up .22s ease; }
+  @keyframes up { from { transform:translateY(30px); opacity:0; } to { transform:none; opacity:1; } }
+  .sheet-head { position:sticky; top:0; background:var(--bg); display:flex; align-items:center; justify-content:space-between;
+                padding:calc(env(safe-area-inset-top) + 12px) 12px 12px; border-bottom:1px solid var(--line); }
+  .sheet-head h2 { margin:0; font-size:18px; }
+  .txt-btn { background:none; color:var(--pri); font-weight:600; padding:8px 10px; }
+  .sheet-body { max-width:720px; margin:0 auto; padding:16px; }
+  .group { background:var(--card); border-radius:var(--r); padding:4px 16px; margin-bottom:14px; box-shadow:var(--sh); }
+  .field { display:block; padding:10px 0; border-bottom:1px solid var(--line); }
+  .field:last-child { border-bottom:0; }
+  .field span { display:block; font-size:12px; color:var(--mut); margin-bottom:4px; }
+  .field input, .field select { width:100%; border:0; outline:0; background:none; padding:4px 0; font-size:16px; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; padding-top:4px; }
+  .chip { padding:7px 14px; border-radius:20px; background:var(--line); color:var(--tx); font-size:14px; }
+  .chip.on { background:var(--pri); color:#fff; }
+  .primary { width:100%; padding:15px; border-radius:14px; background:var(--pri); color:#fff; font-weight:600; font-size:16px; }
+  .danger { width:100%; padding:15px; border-radius:14px; background:transparent; color:var(--bad); font-weight:600; margin-top:8px; }
+
+  /* Detalhe */
+  .big { text-align:center; padding:20px 0 10px; }
+  .big b { font-size:56px; display:block; color:var(--ok); line-height:1; }
+  .big.warn b { color:var(--warn); } .big.bad b { color:var(--bad); font-size:34px; }
+  .big span { color:var(--mut); }
+  .row { display:flex; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); font-size:15px; }
+  .row:last-child { border-bottom:0; }
+  .row span:first-child { color:var(--mut); }
+  .row span:last-child { text-align:right; word-break:break-word; }
+
+  /* Login */
+  .login { position:fixed; inset:0; z-index:20; background:linear-gradient(160deg,var(--pri),var(--pri2)); display:grid; place-items:center; padding:24px; }
+  .login-box { background:var(--card); border-radius:24px; padding:28px 22px; width:100%; max-width:360px; text-align:center; }
+  .login-box .logo { font-size:48px; }
+  .login-box h2 { margin:6px 0 4px; }
+  .login-box p { color:var(--mut); margin:0 0 18px; font-size:14px; }
+  .login-box input { width:100%; padding:14px; border-radius:12px; border:1px solid var(--line); background:var(--bg); margin-bottom:12px; font-size:16px; }
+  .err { color:var(--bad); font-size:14px; min-height:20px; margin-bottom:6px; }
+
+  .toast { position:fixed; left:50%; bottom:100px; transform:translateX(-50%); background:#1b2030; color:#fff; padding:10px 16px; border-radius:12px; font-size:14px; z-index:30; }
+  .spin { width:28px; height:28px; border:3px solid var(--line); border-top-color:var(--pri); border-radius:50%; animation:s 1s linear infinite; margin:40px auto; }
+  @keyframes s { to { transform:rotate(360deg); } }
 </style>
 </head>
 <body>
-<header>
-  <h1>🛡️ Garantias</h1>
-  <div><button id="novo">+ Novo produto</button> <button class="sec" id="sair">Sair</button></div>
-</header>
-<main>
-  <div id="msg"></div>
-  <form id="form" class="hidden">
-    <label>Produto*<input name="nome" required></label>
-    <label>Marca<input name="marca"></label>
-    <label>Modelo<input name="modelo"></label>
-    <label>Data da compra*<input name="dataCompra" type="date" required></label>
-    <label>Garantia (anos)*<input name="anos" type="number" min="0" step="0.5" value="1" required></label>
-    <label>Loja<input name="loja"></label>
-    <label>Valor (R$)<input name="valor" inputmode="decimal"></label>
-    <label>Observações<input name="obs"></label>
-    <div class="acts"><button type="submit">Salvar</button><button type="button" class="sec" id="cancelar">Cancelar</button></div>
+
+<!-- Login -->
+<div class="login hidden" id="login">
+  <form class="login-box" id="loginForm">
+    <div class="logo">🛡️</div>
+    <h2>Garantias</h2>
+    <p>Digite a senha para entrar</p>
+    <input type="password" id="senhaInput" placeholder="Senha" autocomplete="current-password" required>
+    <div class="err" id="loginErr"></div>
+    <button class="primary" type="submit">Entrar</button>
   </form>
-  <div class="resumo" id="resumo"></div>
-  <div id="lista"></div>
+</div>
+
+<header class="top">
+  <div class="top-row">
+    <div><h1>Garantias</h1><small id="subtitulo">Carregando…</small></div>
+    <button class="icon-btn" id="sair" style="width:auto;padding:0 14px">Sair</button>
+  </div>
+  <div class="search">🔍<input id="busca" placeholder="Buscar produto, marca, loja…" autocomplete="off"></div>
+</header>
+
+<main>
+  <div class="stats" id="stats"></div>
+  <div id="lista"><div class="spin"></div></div>
 </main>
 
+<button class="fab" id="novo" aria-label="Novo produto">+</button>
+
+<!-- Formulário -->
+<div class="sheet hidden" id="formSheet">
+  <div class="sheet-head">
+    <button class="txt-btn" type="button" data-close>Cancelar</button>
+    <h2 id="formTitulo">Novo produto</h2>
+    <button class="txt-btn" type="submit" form="form">Salvar</button>
+  </div>
+  <form class="sheet-body" id="form">
+    <div class="group">
+      <label class="field"><span>Produto *</span><input name="nome" required placeholder="Ex: TV OLED"></label>
+      <label class="field"><span>Marca</span><input name="marca" placeholder="Ex: Samsung"></label>
+      <label class="field"><span>Modelo</span><input name="modelo" placeholder="Ex: S85F"></label>
+    </div>
+    <div class="group">
+      <label class="field"><span>Data da compra *</span><input name="dataCompra" type="date" required></label>
+      <div class="field"><span>Garantia *</span>
+        <div class="chips" id="chips"></div>
+        <input name="anos" type="number" min="0" step="0.5" required style="margin-top:8px" placeholder="Anos (ex: 1.5)">
+      </div>
+    </div>
+    <div class="group">
+      <label class="field"><span>Loja</span><input name="loja" placeholder="Ex: Mercado Livre"></label>
+      <label class="field"><span>Valor (R$)</span><input name="valor" inputmode="decimal" placeholder="0,00"></label>
+      <label class="field"><span>Observações</span><input name="obs" placeholder="Nº de série, nota fiscal…"></label>
+    </div>
+    <button class="primary" type="submit" id="btnSalvar">Salvar</button>
+  </form>
+</div>
+
+<!-- Detalhe -->
+<div class="sheet hidden" id="detSheet">
+  <div class="sheet-head">
+    <button class="txt-btn" type="button" data-close>‹ Voltar</button>
+    <h2>Detalhes</h2>
+    <button class="txt-btn" type="button" id="btnEditar">Editar</button>
+  </div>
+  <div class="sheet-body" id="detBody"></div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
 <script>
-// ====== CONFIGURE AQUI: cole o link do App da Web (termina em /exec) ======
+// ====== CONFIGURE AQUI: link do App da Web (termina em /exec) ======
 const API_URL = 'https://script.google.com/macros/s/AKfycbyYmCx-36tEK-b_IL-nNPKodthEKlIX56sIu2bcoiPsNZXXcUfIho-8ehCKeHet-L9E/exec';
-// ==========================================================================
+// ===================================================================
 
-let itens = [];
-let senha = localStorage.getItem('garantias_senha') || '';
 const $ = id => document.getElementById(id);
+let itens = [], senha = localStorage.getItem('garantias_senha') || '', filtro = 'todos', atual = null;
 
+/* ---------- API ---------- */
 async function api(payload) {
-  if (!senha) {
-    senha = prompt('Senha:') || '';
-    if (!senha) throw new Error('Senha necessária');
-  }
   const r = await fetch(API_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // evita preflight CORS
+    method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' },
     body: JSON.stringify({ ...payload, senha })
   });
   const j = await r.json();
-  if (!j.ok) {
-    if (j.erro === 'Senha incorreta') { senha = ''; localStorage.removeItem('garantias_senha'); }
-    throw new Error(j.erro);
-  }
-  localStorage.setItem('garantias_senha', senha);
+  if (!j.ok) { const e = new Error(j.erro || 'Erro'); e.auth = j.erro === 'Senha incorreta'; throw e; }
   return j;
 }
 
+/* ---------- Datas (aceita vários formatos vindos da planilha) ---------- */
+function parseData(v) {
+  if (!v) return null;
+  const s = String(v).trim();
+  let m;
+  if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return new Date(+m[1], m[2]-1, +m[3]);
+  if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/))) return new Date(+m[3], m[2]-1, +m[1]);
+  if (/^\d+(\.\d+)?$/.test(s)) { const d = new Date(Date.UTC(1899,11,30) + parseFloat(s)*86400000); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); }
+  const d = new Date(s);
+  if (isNaN(d)) return null;
+  // Datas ISO com horário (ex: 2026-12-09T03:00:00Z): usa o dia em Brasília
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+}
+const iso = d => d ? `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}` : '';
+const fmt = d => d ? d.toLocaleDateString('pt-BR') : '—';
+const num = v => parseFloat(String(v ?? '').replace(',', '.'));
 function addMeses(d, n) {
   const r = new Date(d.getFullYear(), d.getMonth() + n, d.getDate());
-  if (r.getDate() !== d.getDate()) r.setDate(0); // 29/02 -> último dia do mês
+  if (r.getDate() !== d.getDate()) r.setDate(0);
   return r;
 }
-function fim(it) {
-  const [y, m, d] = it.dataCompra.split('-').map(Number);
-  return addMeses(new Date(y, m - 1, d), Math.round(parseFloat(it.anos) * 12));
+function calc(it) {
+  const ini = parseData(it.dataCompra), anos = num(it.anos);
+  if (!ini || isNaN(anos)) return { ini, fim:null, dias:null, pct:0, cls:'bad' };
+  const fim = addMeses(ini, Math.round(anos * 12));
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  const dias = Math.round((fim - hoje) / 86400000);
+  const total = Math.max(1, Math.round((fim - ini) / 86400000));
+  const pct = Math.min(100, Math.max(0, dias / total * 100));
+  const cls = dias < 0 ? 'bad' : dias <= 90 ? 'warn' : 'ok';
+  return { ini, fim, dias, pct, cls };
 }
-function diasRestantes(it) {
-  const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
-  return Math.round((fim(it) - hoje) / 86400000);
+function restoTxt(d) {
+  if (d === null) return 'Data inválida';
+  if (d < 0) return 'Vencida';
+  if (d >= 365) { const a = Math.floor(d/365), m = Math.floor((d%365)/30); return `${a} ano${a>1?'s':''}${m?` e ${m} ${m>1?'meses':'mês'}`:''}`; }
+  if (d >= 60) return `${Math.floor(d/30)} meses`;
+  return `${d} dia${d===1?'':'s'}`;
 }
-const fmtData = d => d.toLocaleDateString('pt-BR');
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const moeda = v => { const n = num(v); return isNaN(n) ? esc(v) : n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); };
+
+/* ---------- UI ---------- */
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.add('hidden'), 2500); }
+function abrir(id) { $(id).classList.remove('hidden'); document.body.style.overflow = 'hidden'; }
+function fechar(id) { $(id).classList.add('hidden'); if (document.querySelectorAll('.sheet:not(.hidden)').length === 0) document.body.style.overflow = ''; }
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => fechar(b.closest('.sheet').id));
 
 function render() {
-  const lista = itens.map(it => ({ it, dias: diasRestantes(it) })).sort((a, b) => a.dias - b.dias);
-  const ativos = lista.filter(x => x.dias >= 0).length;
-  const venc30 = lista.filter(x => x.dias >= 0 && x.dias <= 30).length;
-  $('resumo').innerHTML =
-    `<div class="pill"><b>${ativos}</b>em garantia</div>` +
-    `<div class="pill"><b>${venc30}</b>vencem em 30 dias</div>` +
-    `<div class="pill"><b>${lista.length - ativos}</b>vencidos</div>`;
-  $('lista').innerHTML = lista.length ? lista.map(({ it, dias }) => {
-    const cls = dias < 0 ? 'bad' : dias <= 90 ? 'warn' : '';
-    const detalhe = [it.marca, it.modelo].filter(Boolean).join(' · ');
-    return `<div class="item ${cls}">
-      <div>
+  const q = $('busca').value.trim().toLowerCase();
+  const all = itens.map(it => ({ it, c: calc(it) }));
+  const n = { ok: all.filter(x => x.c.cls==='ok').length, warn: all.filter(x => x.c.cls==='warn').length, bad: all.filter(x => x.c.cls==='bad').length };
+  $('subtitulo').textContent = `${all.length} produto${all.length===1?'':'s'} cadastrado${all.length===1?'':'s'}`;
+  $('stats').innerHTML = [['ok','Em garantia'],['warn','Até 90 dias'],['bad','Vencidas']]
+    .map(([k,l]) => `<button class="stat ${k} ${filtro===k?'on':''}" data-f="${k}"><b>${n[k]}</b><span>${l}</span></button>`).join('');
+
+  let lista = all.filter(x => filtro==='todos' || x.c.cls===filtro);
+  if (q) lista = lista.filter(({it}) => [it.nome,it.marca,it.modelo,it.loja,it.obs].join(' ').toLowerCase().includes(q));
+  lista.sort((a,b) => (a.c.dias ?? -1e9) - (b.c.dias ?? -1e9));
+  const ativos = lista.filter(x => x.c.dias !== null && x.c.dias >= 0), vencidos = lista.filter(x => !(x.c.dias !== null && x.c.dias >= 0));
+  lista = [...ativos, ...vencidos.reverse()];
+
+  if (!lista.length) {
+    $('lista').innerHTML = `<div class="vazio"><div>${itens.length ? '🔎' : '📦'}</div>${itens.length ? 'Nada encontrado.' : 'Nenhum produto ainda.<br>Toque em + para cadastrar.'}</div>`;
+    return;
+  }
+  $('lista').innerHTML = lista.map(({it,c}) => `
+    <div class="card ${c.cls}" data-id="${esc(it.id)}">
+      <div class="av">${esc((it.nome||'?').trim()[0].toUpperCase())}</div>
+      <div class="info">
         <div class="nome">${esc(it.nome)}</div>
-        <div class="meta">${esc(detalhe)}</div>
-        <div class="meta">Compra: ${fmtData(new Date(it.dataCompra + 'T00:00'))} · Vence: ${fmtData(fim(it))}${it.loja ? ' · ' + esc(it.loja) : ''}${it.valor ? ' · R$ ' + esc(it.valor) : ''}</div>
-        ${it.obs ? `<div class="meta">${esc(it.obs)}</div>` : ''}
+        <div class="sub">${esc([it.marca,it.modelo].filter(Boolean).join(' · ') || it.loja || '')}</div>
+        <div class="sub">Vence ${fmt(c.fim)}</div>
+        <div class="bar"><i style="width:${c.pct}%"></i></div>
       </div>
-      <div class="dias"><b>${dias < 0 ? 'Vencida' : dias}</b><span>${dias < 0 ? 'há ' + (-dias) + ' dias' : dias === 1 ? 'dia restante' : 'dias restantes'}</span>
-        <div class="btns"><button class="sec" data-ed="${esc(it.id)}">Editar</button><button class="del" data-ex="${esc(it.id)}">Excluir</button></div>
-      </div></div>`;
-  }).join('') : '<div class="vazio">Nenhum produto cadastrado ainda.</div>';
+      <div class="dias">${c.dias===null ? '<b>!</b><span>data inválida</span>' : c.dias<0 ? `<b>Vencida</b><span>há ${-c.dias} dias</span>` : `<b>${c.dias}</b><span>${c.dias===1?'dia':'dias'}</span>`}</div>
+    </div>`).join('');
 }
 
-async function carregar() {
-  $('msg').textContent = '';
-  try { itens = (await api({ acao: 'listar' })).itens; render(); }
-  catch (e) { $('msg').textContent = e.message; }
-}
+$('stats').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; filtro = filtro===b.dataset.f ? 'todos' : b.dataset.f; render(); };
+$('busca').oninput = render;
+$('lista').onclick = e => { const c = e.target.closest('.card'); if (c) detalhe(itens.find(i => i.id === c.dataset.id)); };
 
+function detalhe(it) {
+  atual = it; const c = calc(it);
+  const linhas = [['Marca',it.marca],['Modelo',it.modelo],['Compra',fmt(c.ini)],['Garantia',it.anos ? `${String(it.anos).replace('.',',')} ano(s)` : ''],
+                  ['Vence em',fmt(c.fim)],['Loja',it.loja],['Valor',it.valor ? moeda(it.valor) : ''],['Observações',it.obs]].filter(r => r[1]);
+  $('detBody').innerHTML = `
+    <div class="big ${c.cls}">
+      <b>${c.dias===null ? '!' : c.dias<0 ? 'Vencida' : c.dias}</b>
+      <span>${c.dias===null ? 'Data inválida' : c.dias<0 ? `há ${-c.dias} dias` : `dias restantes · ${restoTxt(c.dias)}`}</span>
+    </div>
+    <h2 style="text-align:center;margin:6px 0 16px">${esc(it.nome)}</h2>
+    <div class="group">${linhas.map(([k,v]) => `<div class="row"><span>${k}</span><span>${k==='Valor'?v:esc(v)}</span></div>`).join('')}</div>
+    <button class="danger" id="btnExcluir">Excluir produto</button>`;
+  $('btnExcluir').onclick = excluir;
+  abrir('detSheet');
+}
+$('btnEditar').onclick = () => { fechar('detSheet'); abrirForm(atual); };
+
+/* ---------- Formulário ---------- */
 const form = $('form');
+const OPC = [['6m',0.5],['1 ano',1],['2 anos',2],['3 anos',3],['5 anos',5]];
+function chips() {
+  const v = num(form.elements.anos.value);
+  $('chips').innerHTML = OPC.map(([l,a]) => `<button type="button" class="chip ${v===a?'on':''}" data-a="${a}">${l}</button>`).join('');
+}
+$('chips').onclick = e => { const b = e.target.closest('[data-a]'); if (b) { form.elements.anos.value = b.dataset.a; chips(); } };
+form.elements.anos.oninput = chips;
+
 function abrirForm(it) {
   form.reset(); form.dataset.id = it ? it.id : '';
-  if (it) { for (const k in it) if (form.elements[k]) form.elements[k].value = it[k]; }
-  else form.elements.anos.value = 1;
-  form.classList.remove('hidden'); form.elements.nome.focus();
+  $('formTitulo').textContent = it ? 'Editar produto' : 'Novo produto';
+  if (it) {
+    for (const k in it) if (form.elements[k]) form.elements[k].value = it[k];
+    form.elements.dataCompra.value = iso(parseData(it.dataCompra));
+    form.elements.anos.value = isNaN(num(it.anos)) ? '' : num(it.anos);
+  } else {
+    form.elements.anos.value = 1;
+    form.elements.dataCompra.value = iso(new Date());
+  }
+  chips(); abrir('formSheet');
 }
 $('novo').onclick = () => abrirForm(null);
-$('cancelar').onclick = () => form.classList.add('hidden');
-$('sair').onclick = () => { localStorage.removeItem('garantias_senha'); senha = ''; itens = []; render(); carregar(); };
 
 form.onsubmit = async e => {
   e.preventDefault();
   const item = Object.fromEntries(new FormData(form));
-  const id = form.dataset.id;
+  item.anos = String(num(item.anos));
+  const id = form.dataset.id, btn = $('btnSalvar');
+  btn.disabled = true; btn.textContent = 'Salvando…';
   try {
-    if (id) await api({ acao: 'editar', item: { ...item, id } });
-    else await api({ acao: 'adicionar', item });
-    form.classList.add('hidden'); await carregar();
-  } catch (err) { $('msg').textContent = err.message; }
+    if (id) await api({ acao:'editar', item:{ ...item, id } });
+    else await api({ acao:'adicionar', item });
+    fechar('formSheet'); toast('Salvo!'); await carregar();
+  } catch (err) { erro(err); }
+  finally { btn.disabled = false; btn.textContent = 'Salvar'; }
 };
 
-$('lista').onclick = async e => {
-  const ed = e.target.dataset.ed, ex = e.target.dataset.ex;
-  if (ed) abrirForm(itens.find(i => i.id === ed));
-  if (ex && confirm('Excluir este produto?')) {
-    try { await api({ acao: 'excluir', id: ex }); await carregar(); }
-    catch (err) { $('msg').textContent = err.message; }
-  }
-};
+async function excluir() {
+  if (!atual || !confirm(`Excluir "${atual.nome}"?`)) return;
+  try { await api({ acao:'excluir', id:atual.id }); fechar('detSheet'); toast('Excluído'); await carregar(); }
+  catch (err) { erro(err); }
+}
 
-carregar();
+/* ---------- Login / carga ---------- */
+function erro(err) {
+  if (err.auth) { senha = ''; localStorage.removeItem('garantias_senha'); mostrarLogin('Senha incorreta'); }
+  else toast(err.message === 'Failed to fetch' ? 'Sem conexão' : err.message);
+}
+function mostrarLogin(msg) { $('loginErr').textContent = msg || ''; $('login').classList.remove('hidden'); setTimeout(() => $('senhaInput').focus(), 50); }
+$('loginForm').onsubmit = async e => {
+  e.preventDefault(); senha = $('senhaInput').value;
+  $('loginErr').textContent = 'Entrando…';
+  try {
+    itens = (await api({ acao:'listar' })).itens;
+    localStorage.setItem('garantias_senha', senha);
+    $('login').classList.add('hidden'); $('senhaInput').value = ''; render();
+  } catch (err) { $('loginErr').textContent = err.auth ? 'Senha incorreta' : 'Erro: ' + err.message; }
+};
+$('sair').onclick = () => { if (!confirm('Sair deste aparelho?')) return; localStorage.removeItem('garantias_senha'); senha = ''; itens = []; render(); mostrarLogin(); };
+
+async function carregar() {
+  try { itens = (await api({ acao:'listar' })).itens; render(); }
+  catch (err) { erro(err); }
+}
+
+if (senha) carregar(); else mostrarLogin();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
 </html>
